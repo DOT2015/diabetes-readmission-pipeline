@@ -15,6 +15,19 @@ A Databricks pipeline that cleans and summarizes 30-day hospital readmission dat
 | Silver | `04_Silver_Encounters.py` | `silver_encounters_v2` | Cleaning and typing, with validation checks |
 | Gold | `05_Gold_Readmission.py` | `gold_readmission_by_age_v2`, `gold_readmission_by_prior_inpatient_v2` | Readmission summaries |
 
+```mermaid
+flowchart TD
+  A["Raw CSV<br/>diabetic_data.csv"] --> B["Bronze<br/>bronze_encounters_v2"]
+  B --> C["Silver: apply cleaning rules"]
+  C --> D{"Validation checks pass?"}
+  D -- No --> X["Stop: Silver not saved, Gold skipped"]
+  D -- Yes --> E["Save Silver<br/>silver_encounters_v2"]
+  E --> F["Gold: readmission by age<br/>gold_readmission_by_age_v2"]
+  E --> G["Gold: readmission by prior stays<br/>gold_readmission_by_prior_inpatient_v2"]
+  E -. "run by hand" .-> T["Test notebook<br/>06_Silver_Tests"]
+```
+
+
 ## Cleaning rules (Silver)
 
 - Drop `weight` (97% missing).
