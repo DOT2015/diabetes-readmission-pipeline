@@ -11,7 +11,7 @@ A Databricks pipeline that cleans and summarizes 30-day hospital readmission dat
 
 | Layer | Notebook | Output table | Purpose |
 |---|---|---|---|
-| Bronze | `03_Bronze_Encounters.py` | `bronze_encounters_v2` | Raw copy of the CSV, all columns as strings, with ingestion timestamp and source file |
+| Bronze | `03_Bronze_Encounters_v2.py` | `bronze_encounters_v2` | Raw copy of the CSV, all columns as strings, with ingestion timestamp and source file |
 | Silver | `04_Silver_Encounters.py` | `silver_encounters_v2` | Cleaning and typing, with validation checks |
 | Gold | `05_Gold_Readmission.py` | `gold_readmission_by_age_v2`, `gold_readmission_by_prior_inpatient_v2` | Readmission summaries |
 
