@@ -46,3 +46,4 @@ Because the checks run before the write, a failed check leaves the existing Silv
 Run the notebooks in order: Bronze, then Silver, then Gold. Each notebook overwrites its output table, so reruns are safe.
 
 The notebooks also run as the Databricks job `diabetes_readmission_pipeline` (Bronze → Silver → Gold, Serverless compute). The job is manual: the source file does not change, so it has no schedule.
+After Silver, run `06_Silver_Tests.py`. It checks the Silver output and the Gold totals, and fails if any check breaks.
