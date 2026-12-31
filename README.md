@@ -1,0 +1,35 @@
+# Diabetes Readmission Pipeline
+
+A Databricks pipeline that cleans and summarizes 30-day hospital readmission data for diabetic patients.
+
+## Data
+
+- **Source:** UCI Machine Learning Repository, "Diabetes 130-US hospitals for years 1999-2008" (`diabetic_data.csv`, 101,766 encounters).
+- **Not included:** The raw CSV is not stored in this repo. Download it from the UCI repository and upload it to a Databricks volume.
+
+## Layers
+
+| Layer | Notebook | Output table | Purpose |
+|---|---|---|---|
+| Bronze | `03_Bronze_Encounters.py` | `bronze_encounters_v2` | Raw copy of the CSV, all columns as strings, with ingestion timestamp and source file |
+| Silver | `04_Silver_Encounters.py` | `silver_encounters_v2` | Cleaning and typing, with validation checks |
+| Gold | `05_Gold_Readmission.py` | `gold_readmission_by_age_v2`, `gold_readmission_by_prior_inpatient_v2` | Readmission summaries |
+
+## Cleaning rules (Silver)
+
+- Drop `weight` (97% missing).
+- Replace `?` with `Unknown` in race, payer_code, medical_specialty and diagnosis columns.
+- Replace `None` with `Not_Measured` in max_glu_serum and A1Cresult. In this dataset, `None` means the test was not ordered.
+- Cast the count and duration columns to integers.
+- Keep all encounters. `encounter_id` is unique. `patient_nbr` repeats by design.
+
+## Results
+
+- 30-day readmission rate overall: 11.2% (11,357 of 101,766 encounters).
+- Rate by prior inpatient visits: 8.4% (0), 12.9% (1), 17.4% (2), 25.7% (3 or more).
+
+These are associations, not causal effects.
+
+## Running it
+
+Run the notebooks in order: Bronze, then Silver, then Gold. Each notebook overwrites its output table, so reruns are safe.
