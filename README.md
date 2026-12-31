@@ -14,6 +14,7 @@ A Databricks pipeline that cleans and summarizes 30-day hospital readmission dat
 | Bronze | `03_Bronze_Encounters_v2.py` | `bronze_encounters_v2` | Raw copy of the CSV, all columns as strings, with ingestion timestamp and source file |
 | Silver | `04_Silver_Encounters.py` | `silver_encounters_v2` | Cleaning and typing, with validation checks |
 | Gold | `05_Gold_Readmission.py` | `gold_readmission_by_age_v2`, `gold_readmission_by_prior_inpatient_v2` | Readmission summaries |
+| Incremental Silver | `07_Silver_Incremental.py` | `silver_encounters_v2` (updated in place) | Merges only changed rows into Silver, instead of rebuilding the table. Tested on a copy: 1 row updated, 1 inserted. Not part of the scheduled job. |
 
 ```mermaid
 flowchart TD
@@ -60,3 +61,5 @@ Run the notebooks in order: Bronze, then Silver, then Gold. Each notebook overwr
 
 The notebooks also run as the Databricks job `diabetes_readmission_pipeline` (Bronze → Silver → Gold, Serverless compute). The job is manual: the source file does not change, so it has no schedule.
 After Silver, run `06_Silver_Tests.py`. It checks the Silver output and the Gold totals, and fails if any check breaks.
+
+`07_Silver_Incremental.py` is the alternative to the overwrite step for Silver. It merges incoming Bronze rows into the existing Silver table on `encounter_id`, and it updates a row only when its data changed. Use it when new data arrives in batches. It is run by hand and is not part of the job.
