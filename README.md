@@ -30,6 +30,19 @@ A Databricks pipeline that cleans and summarizes 30-day hospital readmission dat
 
 These are associations, not causal effects.
 
+## Data-quality check
+
+The Silver notebook validates its output before saving. It fails the run if:
+
+- The row count is not 101,766.
+- Any cleaned column still contains a raw `?` or `None` marker.
+
+Because the checks run before the write, a failed check leaves the existing Silver table unchanged. The job then skips Gold.
+
+**Failure test:** changing the expected row count to 101,767 makes Silver fail with `AssertionError: Silver row count changed`, and Gold reports "Upstream failed". Restoring the value makes all three tasks succeed.
+
 ## Running it
 
 Run the notebooks in order: Bronze, then Silver, then Gold. Each notebook overwrites its output table, so reruns are safe.
+
+The notebooks also run as the Databricks job `diabetes_readmission_pipeline` (Bronze → Silver → Gold, Serverless compute). The job is manual: the source file does not change, so it has no schedule.
